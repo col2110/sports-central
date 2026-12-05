@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Central</title>
+
+<style>
+body {
+  margin: 0;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding-bottom: 80px;
+}
+header {
+  background: #b90020;
+  padding: 20px;
+  text-align: center;
+  font-size: 26px;
+  font-weight: bold;
+}
+.banner {
+  background: #253044;
+  margin: 15px;
+  padding: 25px;
+  border-radius: 15px;
+  text-align: center;
+}
+.live {
+  color: #ff4545;
+  font-weight: bold;
+}
+h2 {
+  margin-left: 15px;
+}
+.sports {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 15px;
+}
+.sport {
+  background: #253044;
+  padding: 22px 10px;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+.emoji {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: #1b2435;
+  display: flex;
+  justify-content: space-around;
+  padding: 16px 0;
+}
+nav button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🏆 SPORTS CENTRAL</header>
+
+<div class="banner">
+  <div class="live">● LIVE SPORTS</div>
+  <h1>Watch Live</h1>
+  <p>Your home of live sport</p>
+</div>
+
+<h2>Choose Your Sport</h2>
+
+<div class="sports" id="sports"></div>
+
+<nav>
+<button onclick="openPage('Home')">🏠<br>Home</button>
+<button onclick="openPage('Live TV')">📺<br>Live TV</button>
+<button onclick="openPage('Fixtures')">📅<br>Fixtures</button>
+<button onclick="openPage('Scores')">🏆<br>Scores</button>
+<button onclick="openPage('Favourites')">⭐<br>Favourites</button>
+</nav>
+
+<script>
+const sports = [
+  ["⚽", "Football"],
+  ["🏏", "Cricket"],
+  ["🏉", "Rugby"],
+  ["🏎️", "Formula 1"],
+  ["⛳", "Golf"],
+  ["🥊", "Boxing"],
+  ["🎾", "Tennis"],
+  ["🎯", "Darts"]
+];
+
+sports.forEach(sport => {
+  const tile = document.createElement("div");
+  tile.className = "sport";
+  tile.innerHTML =
+    '<div class="emoji">' + sport[0] +
+    '</div>' + sport[1];
+  tile.onclick = () => openPage(sport[1]);
+  document.getElementById("sports").appendChild(tile);
+});
+
+function openPage(name) {
+  if (name === "Home") {
+    window.scrollTo(0, 0);
+  } else {
+    alert(name + " - Coming soon");
+  }
+}
+</script>
+
+</body>
+</html>
