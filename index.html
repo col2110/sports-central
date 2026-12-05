@@ -5,52 +5,66 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sports Central</title>
-
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
 <style>
+* { box-sizing: border-box; }
 body {
   margin: 0;
   background: #101827;
   color: white;
   font-family: Arial, sans-serif;
-  padding-bottom: 80px;
+  padding-bottom: 85px;
 }
 header {
   background: #b90020;
   padding: 20px;
   text-align: center;
-  font-size: 26px;
+  font-size: 25px;
   font-weight: bold;
 }
-.banner {
+main { padding: 15px; }
+.panel {
   background: #253044;
-  margin: 15px;
-  padding: 25px;
-  border-radius: 15px;
-  text-align: center;
-}
-.live {
-  color: #ff4545;
-  font-weight: bold;
-}
-h2 {
-  margin-left: 15px;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 15px;
 }
 .sports {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
-  padding: 15px;
 }
 .sport {
   background: #253044;
   padding: 22px 10px;
   border-radius: 12px;
   text-align: center;
-  cursor: pointer;
 }
 .emoji {
   font-size: 36px;
   margin-bottom: 10px;
+}
+button {
+  background: #b90020;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+}
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  background: #101827;
+  color: white;
+  border: 1px solid #526078;
+  border-radius: 8px;
+}
+video {
+  width: 100%;
+  background: black;
+  border-radius: 10px;
 }
 nav {
   position: fixed;
@@ -59,67 +73,408 @@ nav {
   background: #1b2435;
   display: flex;
   justify-content: space-around;
-  padding: 16px 0;
+  padding: 10px 0;
 }
 nav button {
   background: none;
-  border: none;
-  color: white;
   font-size: 12px;
+  padding: 8px;
 }
+.channel {
+  background: #253044;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.channel span { flex: 1; }
+.hidden { display: none; }
+.muted { color: #aab5c7; }
 </style>
 </head>
-
 <body>
 
 <header>🏆 SPORTS CENTRAL</header>
 
-<div class="banner">
-  <div class="live">● LIVE SPORTS</div>
-  <h1>Watch Live</h1>
-  <p>Your home of live sport</p>
-</div>
+<main>
+<section id="home">
+  <div class="panel" style="text-align:center">
+    <p style="color:#ff4545">● LIVE SPORTS</p>
+    <h1>Watch Live</h1>
+    <p>Your home of live sport</p>
+    <button onclick="showPage('live')">
+      ▶ Open Live TV
+    </button>
+  </div>
+  <h2>Choose Your Sport</h2>
+  <div class="sports" id="sports"></div>
+</section>
 
-<h2>Choose Your Sport</h2>
+<section id="live" class="hidden">
+  <h2>📺 Live TV</h2>
+  <video id="player" controls playsinline></video>
+  <h3 id="nowPlaying">Select a channel</h3>
+  <p id="message" class="muted"></p>
 
-<div class="sports" id="sports"></div>
+  <div class="panel">
+    <input id="search" placeholder="Search channels"
+      oninput="renderChannels()">
+    <button onclick="showPage('settings')">
+      + Add channels
+    </button>
+    <button onclick="clearFilter()">All channels</button>
+  </div>
+
+  <div id="channels"></div>
+</section>
+
+<section id="fixtures" class="hidden">
+  <h2>📅 Fixtures</h2>
+  <div class="panel">
+    Live fixtures coming in Version 3.
+  </div>
+</section>
+
+<section id="scores" class="hidden">
+  <h2>🏆 Live Scores</h2>
+  <div class="panel">
+    Live scores coming in Version 3.
+  </div>
+</section>
+
+<section id="favourites" class="hidden">
+  <h2>⭐ Favourites</h2>
+  <div id="favouriteList"></div>
+</section>
+
+<section id="settings" class="hidden">
+  <h2>⚙ Channel Settings</h2>
+
+  <div class="panel">
+    <h3>Add M3U Playlist</h3>
+    <input id="playlistUrl" type="url"
+      placeholder="Enter authorised M3U URL">
+    <button onclick="loadPlaylist()">
+      Import Playlist
+    </button>
+    <p>Or select an M3U file:</p>
+    <input type="file" accept=".m3u,.m3u8"
+      onchange="loadFile(event)">
+  </div>
+
+  <div class="panel">
+    <h3>Add Individual Channel</h3>
+    <input id="channelName"
+      placeholder="Channel name">
+    <input id="channelUrl" type="url"
+      placeholder="Authorised stream URL">
+    <select id="channelSport">
+      <option>Football</option>
+      <option>Cricket</option>
+      <option>Rugby</option>
+      <option>Formula 1</option>
+      <option>Golf</option>
+      <option>Boxing</option>
+      <option>Tennis</option>
+      <option>Darts</option>
+      <option>Other</option>
+    </select>
+    <button onclick="addChannel()">
+      Save Channel
+    </button>
+  </div>
+
+  <div class="panel">
+    <button onclick="testPlayer()">
+      Test Video Player
+    </button>
+    <p class="muted">
+      Plays a public demonstration video.
+    </p>
+  </div>
+
+  <button onclick="clearChannels()">
+    Remove All Channels
+  </button>
+</section>
+</main>
 
 <nav>
-<button onclick="openPage('Home')">🏠<br>Home</button>
-<button onclick="openPage('Live TV')">📺<br>Live TV</button>
-<button onclick="openPage('Fixtures')">📅<br>Fixtures</button>
-<button onclick="openPage('Scores')">🏆<br>Scores</button>
-<button onclick="openPage('Favourites')">⭐<br>Favourites</button>
+<button onclick="showPage('home')">🏠<br>Home</button>
+<button onclick="clearFilter();showPage('live')">📺<br>Live TV</button>
+<button onclick="showPage('fixtures')">📅<br>Fixtures</button>
+<button onclick="showPage('scores')">🏆<br>Scores</button>
+<button onclick="showPage('favourites')">⭐<br>Saved</button>
+<button onclick="showPage('settings')">⚙<br>Setup</button>
 </nav>
 
 <script>
+let channels = JSON.parse(
+  localStorage.getItem("sportsChannels") || "[]"
+);
+let favourites = JSON.parse(
+  localStorage.getItem("sportsFavourites") || "[]"
+);
+let filter = "";
+let hls;
+
 const sports = [
-  ["⚽", "Football"],
-  ["🏏", "Cricket"],
-  ["🏉", "Rugby"],
-  ["🏎️", "Formula 1"],
-  ["⛳", "Golf"],
-  ["🥊", "Boxing"],
-  ["🎾", "Tennis"],
-  ["🎯", "Darts"]
+  ["⚽","Football"],
+  ["🏏","Cricket"],
+  ["🏉","Rugby"],
+  ["🏎️","Formula 1"],
+  ["⛳","Golf"],
+  ["🥊","Boxing"],
+  ["🎾","Tennis"],
+  ["🎯","Darts"]
 ];
 
-sports.forEach(sport => {
+sports.forEach(s => {
   const tile = document.createElement("div");
   tile.className = "sport";
   tile.innerHTML =
-    '<div class="emoji">' + sport[0] +
-    '</div>' + sport[1];
-  tile.onclick = () => openPage(sport[1]);
+    '<div class="emoji">' + s[0] +
+    '</div>' + s[1];
+  tile.onclick = () => {
+    filter = s[1];
+    document.getElementById("search").value = "";
+    showPage("live");
+  };
   document.getElementById("sports").appendChild(tile);
 });
 
-function openPage(name) {
-  if (name === "Home") {
-    window.scrollTo(0, 0);
-  } else {
-    alert(name + " - Coming soon");
+function showPage(page) {
+  document.querySelectorAll("main section")
+    .forEach(s => s.classList.add("hidden"));
+  document.getElementById(page)
+    .classList.remove("hidden");
+  window.scrollTo(0,0);
+  if(page === "live") renderChannels();
+  if(page === "favourites") renderFavourites();
+}
+
+function save() {
+  localStorage.setItem("sportsChannels",
+    JSON.stringify(channels));
+  localStorage.setItem("sportsFavourites",
+    JSON.stringify(favourites));
+}
+
+function validUrl(url) {
+  try {
+    return new URL(url).protocol === "https:";
+  } catch {
+    return false;
   }
+}
+
+function addChannel() {
+  const name = document.getElementById("channelName").value.trim();
+  const url = document.getElementById("channelUrl").value.trim();
+  const sport = document.getElementById("channelSport").value;
+
+  if(!name || !validUrl(url)) {
+    alert("Enter a name and valid HTTPS stream URL.");
+    return;
+  }
+  channels.push({name,url,sport});
+  save();
+  clearFilter();
+  showPage("live");
+}
+
+function clearFilter() {
+  filter = "";
+  document.getElementById("search").value = "";
+  renderChannels();
+}
+
+function makeChannel(c) {
+  const row = document.createElement("div");
+  row.className = "channel";
+
+  const name = document.createElement("span");
+  name.textContent = c.name;
+
+  const play = document.createElement("button");
+  play.textContent = "▶";
+  play.onclick = () => playChannel(c);
+
+  const star = document.createElement("button");
+  star.textContent = favourites.includes(c.url) ? "★" : "☆";
+  star.onclick = () => toggleFavourite(c.url);
+
+  row.append(name,play,star);
+  return row;
+}
+
+function renderChannels() {
+  const list = document.getElementById("channels");
+  const query = document.getElementById("search")
+    .value.toLowerCase();
+
+  list.replaceChildren();
+
+  const filtered = channels.filter(c =>
+    (!filter || c.sport === filter) &&
+    c.name.toLowerCase().includes(query)
+  );
+
+  filtered.forEach(c => list.appendChild(makeChannel(c)));
+
+  if(!filtered.length) {
+    list.textContent = "No matching channels. Add channels in Setup.";
+  }
+}
+
+function toggleFavourite(url) {
+  if(favourites.includes(url)) {
+    favourites = favourites.filter(f => f !== url);
+  } else {
+    favourites.push(url);
+  }
+  save();
+  renderChannels();
+  renderFavourites();
+}
+
+function renderFavourites() {
+  const list = document.getElementById("favouriteList");
+  list.replaceChildren();
+
+  const saved = channels.filter(c =>
+    favourites.includes(c.url)
+  );
+
+  saved.forEach(c => list.appendChild(makeChannel(c)));
+
+  if(!saved.length) {
+    list.textContent = "No favourites saved yet.";
+  }
+}
+
+function playChannel(c) {
+  showPage("live");
+
+  const video = document.getElementById("player");
+  const message = document.getElementById("message");
+
+  document.getElementById("nowPlaying")
+    .textContent = c.name;
+
+  message.textContent = "";
+
+  if(hls) {
+    hls.destroy();
+    hls = null;
+  }
+
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+
+  video.onerror = () => {
+    message.textContent =
+      "Unable to play this stream.";
+  };
+
+  if(c.url.includes(".m3u8") &&
+    window.Hls && Hls.isSupported()) {
+
+    hls = new Hls();
+    hls.loadSource(c.url);
+    hls.attachMedia(video);
+
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      video.play().catch(() => {});
+    });
+
+    hls.on(Hls.Events.ERROR, (event,data) => {
+      if(data.fatal) {
+        message.textContent =
+          "Stream unavailable or unsupported.";
+      }
+    });
+
+  } else {
+    video.src = c.url;
+    video.play().catch(() => {
+      message.textContent = "Press play to start.";
+    });
+  }
+}
+
+async function loadPlaylist() {
+  const url = document.getElementById("playlistUrl").value.trim();
+
+  if(!validUrl(url)) {
+    alert("Enter a valid HTTPS playlist URL.");
+    return;
+  }
+
+  try {
+    const response = await fetch(url);
+    if(!response.ok) throw new Error();
+    parsePlaylist(await response.text());
+  } catch {
+    alert("Cannot load playlist. Try importing an M3U file instead.");
+  }
+}
+
+async function loadFile(event) {
+  const file = event.target.files[0];
+  if(file) parsePlaylist(await file.text());
+}
+
+function parsePlaylist(text) {
+  let name = "";
+  let count = 0;
+
+  text.split(/\r?\n/).forEach(line => {
+    line = line.trim();
+
+    if(line.startsWith("#EXTINF")) {
+      name = line.substring(line.lastIndexOf(",")+1);
+    } else if(validUrl(line) && name) {
+      let sport = "Other";
+
+      sports.forEach(s => {
+        if(name.toLowerCase().includes(s[1].toLowerCase())) {
+          sport = s[1];
+        }
+      });
+
+      if(!channels.some(c => c.url === line)) {
+        channels.push({name,url:line,sport});
+        count++;
+      }
+      name = "";
+    }
+  });
+
+  save();
+  alert(count + " channels imported.");
+  clearFilter();
+  showPage("live");
+}
+
+function clearChannels() {
+  if(confirm("Remove all saved channels?")) {
+    channels = [];
+    favourites = [];
+    save();
+    renderChannels();
+    renderFavourites();
+  }
+}
+
+function testPlayer() {
+  playChannel({
+    name: "Demonstration Video",
+    url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+  });
 }
 </script>
 
